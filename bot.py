@@ -99,6 +99,7 @@ async def handle_api_chat(request):
                         f"📌 <b>Тип:</b> Day-off\n"
                         f"📅 <b>Дата:</b> {date_val}\n"
                         f"💬 <b>Причина:</b> {reason_val}"
+                        parse_mode="HTML"
                     )
                 except Exception as tg_err:
                     logging.error(f"Telegram Send Error: {tg_err}")
