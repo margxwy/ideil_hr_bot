@@ -39,6 +39,7 @@ async def handle_api_chat(request):
         data = await request.json()
         user_msg = data.get("message", "").strip()
         session_id = data.get("session_id", "default_web_user")
+        is_callback = data.get("is_callback", False)
 
         session = web_sessions.get(session_id, {"step": "MAIN_MENU"})
         step = session.get("step")
@@ -48,14 +49,16 @@ async def handle_api_chat(request):
             web_sessions[session_id] = {"step": "MAIN_MENU"}
             return web.json_response({
                 "reply": "Вітаю в IDEIL HR Bot! Оберіть необхідний розділ:",
+                "is_edit": False,
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
         # 2. КРОК 1: Старт подачі Day-off
-        if user_msg == "📝 Подати на Day-off":
+        if user_msg in ["📝 Подати на Day-off", "📝 Подати заявку"]:
             web_sessions[session_id] = {"step": "WAITING_DATE", "type": "Day-off"}
             return web.json_response({
                 "reply": "<b>📝 Оформлення Day-off (Крок 1/2):</b>\nВведіть бажану дату відпочинку (наприклад, 15.12.2026):",
+                "is_edit": False,
                 "buttons": ["Скасувати"]
             }, headers=headers)
 
@@ -64,7 +67,8 @@ async def handle_api_chat(request):
             web_sessions[session_id]["date"] = user_msg
             web_sessions[session_id]["step"] = "WAITING_REASON"
             return web.json_response({
-                "reply": f"Дата: <b>{user_msg}</b>\n\n<b>Крок 2/2:</b> Вкажіть коротку причину (наприклад, сімейні обставини):",
+                "reply": f"Вказано дати: <b>{user_msg}</b>\n\n<b>Крок 2/2:</b> Вкажіть коротку причину (наприклад, сімейні обставини):",
+                "is_edit": False,
                 "buttons": ["Скасувати"]
             }, headers=headers)
 
@@ -108,20 +112,22 @@ async def handle_api_chat(request):
                 f"🔔 <b>[IDEIL HR BOT] Новий запит!</b>\n"
                 f"👤 <b>Заявник:</b> Олександр (Python Intern)\n"
                 f"📌 <b>Тип:</b> Day-off\n"
-                f"📅 <b>Дата:</b> <code>{date_val}</code>\n"
+                f"📅 <b>Дати:</b> <code>{date_val}</code>\n"
                 f"💬 <b>Причина:</b> <i>{reason_val}</i>\n"
                 f"⚙️ <b>Статус:</b> 🟡 <code>Очікує підтвердження PM</code>"
             )
 
             return web.json_response({
                 "reply": hr_notification_preview,
+                "is_edit": False,
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
-        # Головне меню "База знань" — видає 4 інлайн-кнопки всередині повідомлення
-        elif "База знань" in user_msg:
+        # 5. БАЗА ЗНАНЬ (Головне меню та вкладені розділи з редагуванням в-місці)
+        elif "База знань" in user_msg or user_msg == "⬅️ Назад до категорій":
             return web.json_response({
                 "reply": "<b>📚 База знань та внутрішні регламенти ІДЕЙЛ</b>\n\nОбери потрібну категорію нижче, щоб отримати детальні інструкції:",
+                "is_edit": True if is_callback else False,
                 "inline_buttons": [
                     "🏢 Офіс & Графік",
                     "🛠 Git Flow & Стандарти",
@@ -131,34 +137,130 @@ async def handle_api_chat(request):
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
-        # Відповіді на натискання самих інлайн-кнопок
-        elif user_msg == "🏢 Офіс & Графік":
+        elif user_msg in ["🏢 Офіс & Графік", "🛠 Git Flow & Стандарти", "📋 Дейлі & Трекінг часу", "🎓 Перші кроки стажиста"]:
+            kb_responses = {
+                "🏢 Офіс & Графік": (
+                    "<b>🏢 Офіс & Графік роботи:</b>\n\n"
+                    "• <b>Wi-Fi:</b> <code>IDEIL_GUEST</code> (пароль: <code>ideil2026</code>)\n"
+                    "• <b>Робочий день:</b> 09:00 - 18:00 (обід 13:00 - 14:00)\n"
+                    "• <b>Офіс:</b> Доступ за картками-перепустками 24/7."
+                ),
+                "🛠 Git Flow & Стандарти": (
+                    "<b>🛠 Git Flow ІДЕЙЛ:</b>\n\n"
+                    "• <b>PR:</b> Створюємо суто в гілку <code>develop</code>\n"
+                    "• <b>Коміти:</b> <code>feat: description</code> або <code>fix: description</code>\n"
+                    "• <b>CI/CD:</b> Обов'язкова успішна збірка перед рев'ю."
+                ),
+                "📋 Дейлі & Трекінг часу": (
+                    "<b>📋 Дейлі & Трекінг часу:</b>\n\n"
+                    "• <b>Щоденні соди:</b> До 10:00 у загальний робочий чат\n"
+                    "• <b>Логування:</b> Всі робочі години заносяться в Jira до 18:00."
+                ),
+                "🎓 Перші кроки стажиста": (
+                    "<b>🎓 Перші кроки стажиста:</b>\n\n"
+                    "1. Згенерувати SSH-ключі та додати в GitLab\n"
+                    "2. Розгорнути локальне середовище за гайдом у Notion\n"
+                    "3. Ознайомитися з «Правилом 30 хвилин» для вирішення блокерів."
+                )
+            }
+
             return web.json_response({
-                "reply": "<b>🏢 Офіс & Графік роботи:</b>\n• Wi-Fi: <code>IDEIL_GUEST</code> (пароль: <code>ideil2026</code>)\n• Робочі години: 09:00 - 18:00\n• Обідня перерва: 13:00 - 14:00",
+                "reply": kb_responses.get(user_msg, "Інформацію оновлено."),
+                "is_edit": True,
+                "inline_buttons": [
+                    "🏢 Офіс & Графік",
+                    "🛠 Git Flow & Стандарти",
+                    "📋 Дейлі & Трекінг часу",
+                    "🎓 Перші кроки стажиста",
+                    "⬅️ Назад до категорій"
+                ],
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
-        elif user_msg == "🛠 Git Flow & Стандарти":
+        # 6. ТИМЛІДИ ТА СТЕКИ (Головне меню та вкладені картки стеків з редагуванням в-місці)
+        elif "Тимліди" in user_msg or user_msg == "👥 Тимліди":
             return web.json_response({
-                "reply": "<b>🛠 Git Flow ІДЕЙЛ:</b>\n• PR робимо в гілку <code>develop</code>\n• Назва комітів: <code>feat: description</code> або <code>fix: bug description</code>",
+                "reply": "<b>👥 Тимліди та технічні напрямки ІДЕЙЛ</b>\n\nОбери потрібний напрямок розробки, щоб дізнатися деталі про стек, проєктний флоу та контакти тимліда:",
+                "is_edit": True if is_callback else False,
+                "inline_buttons": [
+                    "🐍 Python / Backend",
+                    "⚛️ Frontend (React / Next)",
+                    "📱 Mobile (Flutter / iOS)",
+                    "🎨 UI/UX Design",
+                    "🧪 QA / Testing",
+                    "📋 Всі контакти списком"
+                ],
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
-        elif user_msg in ["📋 Дейлі & Трекінг часу", "🎓 Перші кроки стажиста"]:
-            return web.json_response({
-                "reply": f"<b>{user_msg}:</b>\nДетальна документація знаходиться у внутрішньому Notion компанії IDEIL.",
-                "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
-            }, headers=headers)
+        elif user_msg in [
+            "🐍 Python / Backend", 
+            "⚛️ Frontend (React / Next)", 
+            "📱 Mobile (Flutter / iOS)", 
+            "🎨 UI/UX Design", 
+            "🧪 QA / Testing", 
+            "📋 Всі контакти списком"
+        ]:
+            stacks = {
+                "🎨 UI/UX Design": (
+                    "<b>🎨 UI/UX Design & Creative:</b>\n\n"
+                    "• <b>Тимлід:</b> Олена (тг: @elena_design)\n"
+                    "• <b>Основні інструменти:</b> Figma, Adobe CC (Photoshop, Illustrator), Principle, Zeplin\n"
+                    "• <b>Компетенції:</b> Дизайн-системи, UX-дослідження, адаптивні макети, анімації інтерфейсів.\n"
+                    "• <b>З чим звертатися:</b> Невизначеність у макетах Figma, експорт SVG/PNG асетів, UI-кіти компанії."
+                ),
+                "🐍 Python / Backend": (
+                    "<b>🐍 Python / Backend:</b>\n\n"
+                    "• <b>Тимлід:</b> Олександр (тг: @alex_dev)\n"
+                    "• <b>Основний стек:</b> Python 3.14, Django, FastAPI, PostgreSQL, Redis, Docker\n"
+                    "• <b>З чим звертатися:</b> Архітектура БД, складні API ендпоінти, інтеграція сервісів."
+                ),
+                "⚛️ Frontend (React / Next)": (
+                    "<b>⚛️ Frontend (React / Next):</b>\n\n"
+                    "• <b>Тимлід:</b> Максим (тг: @max_frontend)\n"
+                    "• <b>Основний стек:</b> TypeScript, React, Next.js, Tailwind CSS, Redux Toolkit\n"
+                    "• <b>З чим звертатися:</b> Оптимізація рендерингу, складний UI-стан, SSR."
+                ),
+                "📱 Mobile (Flutter / iOS)": (
+                    "<b>📱 Mobile (Flutter / iOS):</b>\n\n"
+                    "• <b>Тимлід:</b> Дмитро (тг: @dmitry_mobile)\n"
+                    "• <b>Основний стек:</b> Flutter, Dart, Swift, REST API, Firebase\n"
+                    "• <b>З чим звертатися:</b> Білди на iOS/Android, пуш-сповіщення, стан застосунку."
+                ),
+                "🧪 QA / Testing": (
+                    "<b>🧪 QA & Quality Assurance:</b>\n\n"
+                    "• <b>Тимлід:</b> Тетяна (тг: @tanya_qa)\n"
+                    "• <b>Основний стек:</b> Postman, PyTest, Cypress, Selenium\n"
+                    "• <b>З чим звертатися:</b> Складання тест-кейсів, репорт багів, автоматизоване тестування."
+                ),
+                "📋 Всі контакти списком": (
+                    "<b>📋 Контакти тимлідів IDEIL:</b>\n\n"
+                    "• <b>Python / Backend:</b> Олександр (@alex_dev)\n"
+                    "• <b>Frontend:</b> Максим (@max_frontend)\n"
+                    "• <b>Mobile:</b> Дмитро (@dmitry_mobile)\n"
+                    "• <b>UI/UX Design:</b> Олена (@elena_design)\n"
+                    "• <b>QA:</b> Тетяна (@tanya_qa)"
+                )
+            }
 
-        elif user_msg == "👥 Тимліди":
             return web.json_response({
-                "reply": "<b>👥 Тимліди IDEIL:</b>\n• Python / Backend: @python_lead\n• React / Frontend: @frontend_lead\n• UI/UX Design: @design_lead",
-                "buttons": ["Назад у меню"]
+                "reply": stacks.get(user_msg, "Інформацію оновлено."),
+                "is_edit": True,
+                "inline_buttons": [
+                    "🐍 Python / Backend",
+                    "⚛️ Frontend (React / Next)",
+                    "📱 Mobile (Flutter / iOS)",
+                    "🎨 UI/UX Design",
+                    "🧪 QA / Testing",
+                    "📋 Всі контакти списком"
+                ],
+                "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
         else:
             return web.json_response({
                 "reply": f"Отримано: <i>{user_msg}</i>. Скористайтеся кнопками нижче:",
+                "is_edit": False,
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
@@ -171,7 +273,6 @@ async def handle_ping(request):
 async def start_web_server():
     app = web.Application()
     app.router.add_get("/", handle_ping)
-    # Реєстрація API для симулятора сайту
     app.router.add_post("/api/chat", handle_api_chat)
     app.router.add_options("/api/chat", handle_api_chat)
 
