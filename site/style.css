@@ -308,35 +308,28 @@ body {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
 }
 
-/* Контейнер іконки з фірмовою плашкою та підсвічуванням ззаду */
+/* Контейнер іконки — без фонового бокса та рамок */
 .card-icon {
-  width: 52px;                  /* Зовнішній розмір плашки */
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: rgba(210, 255, 0, 0.05);       /* Напівпрозорий лаймовий фон */
-  border: 1px solid rgba(210, 255, 0, 0.2);  /* Лаймова рамка */
+  display: inline-block;
   margin-bottom: 20px;
+}
+
+/* Збільшена SVG-іконка з неоновим підсвічуванням прямо на контур */
+.card-icon img {
+  width: 44px;                  /* Збільшений розмір іконки (можеш змінити на 42px чи 48px) */
+  height: 44px;
+  object-fit: contain;
+  display: block;
   
-  box-shadow: 0 0 20px rgba(210, 255, 0, 0.25);
+  /* Перефарбування в неоновий лайм #d2ff00 + сяйво прямо по контуру іконки */
+  filter: brightness(0) saturate(100%) invert(88%) sepia(80%) saturate(1480%) hue-rotate(22deg) brightness(105%) contrast(105%) drop-shadow(0 0 12px rgba(210, 255, 0, 0.65));
   transition: var(--transition);
 }
 
-/* Посилення сяйва при наведенні мишкою на картку */
-.glass-card:hover .card-icon {
-  box-shadow: 0 0 32px rgba(210, 255, 0, 0.55);
-  border-color: var(--accent-lime);
-  transform: scale(1.05);
-}
-.card-icon img {
-  width: 28px;                  /* Точний розмір самісінької іконки */
-  height: 28px;
-  object-fit: contain;
-  
-  /* Точне перефарбування будь-якого SVG у фірмовий неоновий лайм #d2ff00 */
-  filter: brightness(0) saturate(100%) invert(88%) sepia(80%) saturate(1480%) hue-rotate(22deg) brightness(105%) contrast(105%) drop-shadow(0 0 5px rgba(210, 255, 0, 0.8));
+/* Посилення неонового сяйва при наведенні на картку */
+.glass-card:hover .card-icon img {
+  filter: brightness(0) saturate(100%) invert(88%) sepia(80%) saturate(1480%) hue-rotate(22deg) brightness(105%) contrast(105%) drop-shadow(0 0 20px rgba(210, 255, 0, 0.95));
+  transform: scale(1.08);
 }
 
 .card-title {
