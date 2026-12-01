@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IDEIL HR Bot — Інтелектуальний помічник для команди</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Фон із рухомими градієнтними світіннями -->
+  <div class="glow-sphere sphere-1"></div>
+  <div class="glow-sphere sphere-2"></div>
+
+  <!-- Шапка сайту -->
+  <header class="header">
+    <div class="container header-container">
+      <a href="#" class="logo">
+        ideil<span class="dot">.</span><span class="badge">HR BOT</span>
+      </a>
+      
+      <nav class="nav">
+        <a href="#about" class="nav-link">ПРО БОТ</a>
+        <a href="#features" class="nav-link">ФУНКЦІОНАЛ</a>
+        <a href="#simulator" class="nav-link">СИМУЛЯТОР</a>
+        <a href="#tech" class="nav-link">СТЕК</a>
+      </nav>
+
+      <div class="header-actions">
+<a href="https://t.me/ideil_hr_bot" target="_blank" class="btn btn-primary">          <span>ЗАПУСТИТИ В TG</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Герой-секція -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-badge animate-fade-in">
+          <span class="status-dot"></span> ПРАКТИЧНИЙ ПРОЄКТ ДЛЯ ІДЕЙЛ
+        </div>
+        
+        <h1 class="hero-title animate-fade-in">
+          РОЗУМНИЙ ПІДХІД <br>
+          <span class="text-gradient">ДО ОНБОРДИНГУ</span> <br>
+          ТА HR-ПРОЦЕСІВ
+        </h1>
+
+        <p class="hero-subtitle animate-fade-in">
+          Цифровий Telegram-помічник для стажистів та розробників компанії <b>ІДЕЙЛ</b>. 
+          Автоматизує видачу довідкової інформації, FSM-подачу заявок на Day-off та навігацію по тимлідах.
+        </p>
+
+        <div class="hero-buttons animate-fade-in">
+          <a href="#simulator" class="btn btn-primary btn-lg">
+            ВИПРОБУВАТИ СИМУЛЯТОР ⚡
+          </a>
+          <a href="#features" class="btn btn-secondary btn-lg">
+            ДІЗНАТИСЯ БІЛЬШЕ
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секція "Про проєкт та проблеми" -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">ЯКУ РОЛЬ <span class="text-highlight">ГРАЄ БОТ?</span></h2>
+          <p class="section-desc">У великому потоці стажистів та новачків HR та PM витрачають десятки годин на відповiдi на однотипні запитання.</p>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="card glass-card">
+            <div class="card-icon">⚡</div>
+            <h3 class="card-title">Зняття рутини з HR</h3>
+            <p class="card-text">Автоматична видача паролів Wi-Fi, регламентів, робочих графіків та посилань на внутрішні гайди Notion.</p>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-icon">🌴</div>
+            <h3 class="card-title">FSM-заявки на Day-off</h3>
+            <p class="card-text">Покрокове опитування співробітника та миттєве сповіщення в робочий чат PM-ів без бюрократії.</p>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-icon">🎯</div>
+            <h3 class="card-title">Навігатор по тимлідах</h3>
+            <p class="card-text">Швидкий пошук контактів та стеків за напрямками: Python, React, Flutter, UI/UX Design та QA.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секція з Інтерактивним симулятором бота -->
+    <section id="simulator" class="section bg-darker">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">СИМУЛЯТОР РОБОТИ <span class="text-highlight">ЧАТ-БОТА</span></h2>
+          <p class="section-desc">Протестуйте інтерфейс та функціонал бота прямо на сторінці — натискайте кнопки в чаті нижче!</p>
+        </div>
+
+        <div class="chat-wrapper glass-card">
+          <div class="chat-header">
+            <div class="chat-avatar">IA</div>
+            <div class="chat-info">
+              <div class="chat-name">IDEIL HR Assistant <span class="verified">✓</span></div>
+              <div class="chat-status">bot • online</div>
+            </div>
+          </div>
+
+          <div class="chat-body" id="chatBody">
+            <div class="message message-bot">
+              <div class="message-content">
+                Привіт, <b>User</b>! 👋<br>
+                Я внутрішній бот-помічник компанії <b>ІДЕЙЛ</b>.<br>
+                Обери потрібний розділ у меню нижче:
+              </div>
+            </div>
+          </div>
+
+          <!-- Клавіатура бота -->
+          <div class="chat-controls">
+            <button class="chat-btn" onclick="sendSimulatedUserMessage('📚 База знань та Регламенти')">📚 База знань</button>
+            <button class="chat-btn" onclick="sendSimulatedUserMessage('👥 Тимліди та Стеки')">👥 Тимліди та Стеки</button>
+            <button class="chat-btn btn-accent" onclick="sendSimulatedUserMessage('📝 Подати заявку (Day-Off / Лікарняний)')">📝 Подати заявку</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секція Технологій -->
+    <section id="tech" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">ТЕХНОЛОГІЧНИЙ <span class="text-highlight">СТЕК</span></h2>
+          <p class="section-desc">Сучасна асинхронна архітектура на Python для високої швидкодії та надійності.</p>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="tech-card">
+            <div class="tech-name">Python 3.11+</div>
+            <div class="tech-desc">Асинхронне ядро бота</div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-name">aiogram 3.x</div>
+            <div class="tech-desc">Сучасний фреймворк з підтримкою Router & FSM</div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-name">aiosqlite</div>
+            <div class="tech-desc">Асинхронна БД SQLite для збереження заявок та FAQ</div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-name">HTML5 / CSS3</div>
+            <div class="tech-desc">Безпечна безпечна форматизація повідомлень</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-left">
+        <a href="#" class="logo">ideil<span class="dot">.</span></a>
+        <p>© 2026 IDEIL HR Assistant. Індивідуальне завдання з практики.</p>
+      </div>
+      <div class="footer-right">
+        Розроблено студенткою 4 курсу для компанії <b>ІДЕЙЛ</b>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
