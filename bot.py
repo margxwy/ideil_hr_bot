@@ -98,7 +98,7 @@ async def handle_api_chat(request):
                         f"🔔 <b>Нова заявка з веб-симулятора!</b>\n\n"
                         f"📌 <b>Тип:</b> Day-off\n"
                         f"📅 <b>Дата:</b> {date_val}\n"
-                        f"💬 <b>Причина:</b> {reason_val}"
+                        f"💬 <b>Причина:</b> {reason_val}",
                         parse_mode="HTML"
                     )
                 except Exception as tg_err:
