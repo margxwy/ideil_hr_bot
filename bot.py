@@ -118,10 +118,36 @@ async def handle_api_chat(request):
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
-        elif user_msg == "📚 База знань":
+        # Головне меню "База знань" — видає 4 інлайн-кнопки всередині повідомлення
+        elif "База знань" in user_msg:
             return web.json_response({
-                "reply": "<b>📚 База Знань IDEIL:</b>\n• Wi-Fi: <code>IDEIL_GUEST</code>\n• Графік: 09:00 - 18:00\n• Commit: <code>feat: description</code>",
-                "buttons": ["Назад у меню"]
+                "reply": "<b>📚 База знань та внутрішні регламенти ІДЕЙЛ</b>\n\nОбери потрібну категорію нижче, щоб отримати детальні інструкції:",
+                "inline_buttons": [
+                    "🏢 Офіс & Графік",
+                    "🛠 Git Flow & Стандарти",
+                    "📋 Дейлі & Трекінг часу",
+                    "🎓 Перші кроки стажиста"
+                ],
+                "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
+            }, headers=headers)
+
+        # Відповіді на натискання самих інлайн-кнопок
+        elif user_msg == "🏢 Офіс & Графік":
+            return web.json_response({
+                "reply": "<b>🏢 Офіс & Графік роботи:</b>\n• Wi-Fi: <code>IDEIL_GUEST</code> (пароль: <code>ideil2026</code>)\n• Робочі години: 09:00 - 18:00\n• Обідня перерва: 13:00 - 14:00",
+                "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
+            }, headers=headers)
+
+        elif user_msg == "🛠 Git Flow & Стандарти":
+            return web.json_response({
+                "reply": "<b>🛠 Git Flow ІДЕЙЛ:</b>\n• PR робимо в гілку <code>develop</code>\n• Назва комітів: <code>feat: description</code> або <code>fix: bug description</code>",
+                "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
+            }, headers=headers)
+
+        elif user_msg in ["📋 Дейлі & Трекінг часу", "🎓 Перші кроки стажиста"]:
+            return web.json_response({
+                "reply": f"<b>{user_msg}:</b>\nДетальна документація знаходиться у внутрішньому Notion компанії IDEIL.",
+                "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
         elif user_msg == "👥 Тимліди":
