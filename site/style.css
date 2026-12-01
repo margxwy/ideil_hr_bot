@@ -187,6 +187,21 @@ body {
   font-size: 14px;
 }
 
+/* Іконка всередині кнопки */
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  /* Перефарбування SVG у неоновий лайм #d2ff00 */
+  filter: brightness(0) saturate(100%) invert(88%) sepia(80%) saturate(1480%) hue-rotate(22deg) brightness(105%) contrast(105%);
+  transition: var(--transition);
+}
+
+/* Ефект при наведенні на кнопку */
+.btn:hover .btn-icon {
+  transform: scale(1.15) rotate(5deg);
+}
+
 /* --------------------------------------------------------------------------
    Hero Section
    -------------------------------------------------------------------------- */
