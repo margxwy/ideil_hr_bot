@@ -320,7 +320,6 @@ body {
   border: 1px solid rgba(210, 255, 0, 0.2);  /* Лаймова рамка */
   margin-bottom: 20px;
   
-  /* Фірмове сяйво ззаду (Glow effect) */
   box-shadow: 0 0 20px rgba(210, 255, 0, 0.25);
   transition: var(--transition);
 }
@@ -331,8 +330,6 @@ body {
   border-color: var(--accent-lime);
   transform: scale(1.05);
 }
-
-/* Налаштування розміру та колір сама SVG-іконка */
 .card-icon img {
   width: 28px;                  /* Точний розмір самісінької іконки */
   height: 28px;
