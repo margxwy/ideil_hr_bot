@@ -1,11 +1,17 @@
 // Інтерактивний симулятор відповідей Telegram-бота
 function sendSimulatedUserMessage(text) {
   const chatBody = document.getElementById('chatBody');
+  if (!chatBody) return;
 
-  // 1. Додаємо повідомлення від користувача
+  // 1. Безпечно додаємо повідомлення користувача (захист від XSS)
   const userMsg = document.createElement('div');
   userMsg.className = 'message message-user';
-  userMsg.innerHTML = `<div class="message-content">${text}</div>`;
+  
+  const userContent = document.createElement('div');
+  userContent.className = 'message-content';
+  userContent.textContent = text; // textContent екранує будь-які спецсимволи
+  
+  userMsg.appendChild(userContent);
   chatBody.appendChild(userMsg);
 
   // Автоскрол донизу
@@ -30,18 +36,26 @@ function sendSimulatedUserMessage(text) {
         📱 <b>Mobile:</b> Дмитро (@dmitry_mobile)<br>
         🎨 <b>UI/UX Design:</b> Олена (@elena_design)
       `;
-    } else if (text.includes('Подати заявку')) {
+    } else if (text.includes('Подати') || text.includes('Day-off')) {
       botResponseText = `
         <b>📝 Оформлення заявки:</b><br><br>
         Ви обрали тип: <b>Day-off</b>.<br>
-        Вкажіть дати (наприклад: <code>25.11 - 27.11</code>) та причину.<br>
+        Вкажіть дати (наприклад: <code>25.12 - 27.12</code>) та причину.<br>
         <i>Заявка автоматично надійде в чат PM-ів!</i> 🚀
       `;
+    } else {
+      // Фолбек, щоб бот не рендерив порожній блок
+      botResponseText = `Отримано запит: <i>"${text}"</i>.<br>Скористайтеся меню нижче для вибору розділу.`;
     }
 
     const botMsg = document.createElement('div');
     botMsg.className = 'message message-bot';
-    botMsg.innerHTML = `<div class="message-content">${botResponseText}</div>`;
+    
+    const botContent = document.createElement('div');
+    botContent.className = 'message-content';
+    botContent.innerHTML = botResponseText;
+    
+    botMsg.appendChild(botContent);
     chatBody.appendChild(botMsg);
 
     chatBody.scrollTop = chatBody.scrollHeight;
