@@ -48,7 +48,7 @@ async def handle_api_chat(request):
         if user_msg in ["Скасувати", "Назад у меню", "/start"]:
             web_sessions[session_id] = {"step": "MAIN_MENU"}
             return web.json_response({
-                "reply": "Вітаю в IDEIL HR Bot! Пишіть 'старт' та оберіть необхідний розділ:",
+                "reply": "Вітаю в IDEIL HR Bot! Оберіть необхідний розділ:",
                 "is_edit": False,
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
@@ -127,7 +127,7 @@ async def handle_api_chat(request):
         # 5. БАЗА ЗНАНЬ (Головне меню та вкладені розділи з редагуванням в-місці)
         elif "База знань" in user_msg or user_msg == "⬅️ Назад до категорій":
             return web.json_response({
-                "reply": "<b>📚 База знань та внутрішні регламенти ІДЕЙЛ</b>\n\nОбери потрібну категорію нижче, щоб отримати детальні інструкції:",
+                "reply": "<b>📚 База знань та внутрішні регламенти ІДЕЙЛ</b>\n\nПиши 'старт' та обирай потрібну категорію нижче, щоб отримати детальні інструкції:",
                 "is_edit": True if is_callback else False,
                 "inline_buttons": [
                     "🏢 Офіс & Графік",
