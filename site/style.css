@@ -192,7 +192,6 @@ body {
   width: 20px;
   height: 20px;
   object-fit: contain;
-  transition: var(--transition);
 }
 
 /* Ефект при наведенні на кнопку */
@@ -517,7 +516,9 @@ body {
 
 /* 2-колонкова сітка для функціоналу */
 .grid-2 {
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
 }
 
 .feature-card {
