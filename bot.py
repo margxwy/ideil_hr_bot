@@ -5,11 +5,24 @@ import aiosqlite
 from aiohttp import web
 from aiogram import Bot, Dispatcher
 from config import BOT_TOKEN
+
+# Спроба імпорту PM_CHAT_ID з config або з змінних оточення
+try:
+    from config import PM_CHAT_ID
+except ImportError:
+    PM_CHAT_ID = os.getenv("PM_CHAT_ID")
+
 from database import init_db
 from handlers import main_router
-from bot import bot, PM_CHAT_ID  # Імпортуємо ваш екземпляр бота та ID чату
 
-# Сховище станів для веб-сесій (замість FSM Context Telegram)
+logging.basicConfig(level=logging.INFO)
+
+# Глобальна ініціалізація бота, щоб він був доступний і у веб-сервері, і у Telegram
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+dp.include_router(main_router)
+
+# Сховище станів для веб-сесій симулятора сайту
 web_sessions = {}
 
 async def handle_api_chat(request):
@@ -27,7 +40,6 @@ async def handle_api_chat(request):
         user_msg = data.get("message", "").strip()
         session_id = data.get("session_id", "default_web_user")
 
-        # Отримуємо поточний стан веб-користувача
         session = web_sessions.get(session_id, {"step": "MAIN_MENU"})
         step = session.get("step")
 
@@ -56,12 +68,11 @@ async def handle_api_chat(request):
                 "buttons": ["Скасувати"]
             }, headers=headers)
 
-        # 4. КРОК 3: Введення причини -> Завершення та демонстрація сповіщення HR
+        # 4. КРОК 3: Введення причини -> Завершення + Сповіщення HR
         elif step == "WAITING_REASON":
             date_val = session.get("date", "Не вказано")
             reason_val = user_msg
             
-            # Скидаємо стан FSM у головне меню
             web_sessions[session_id] = {"step": "MAIN_MENU"}
 
             # А) Збереження в SQLite
@@ -73,21 +84,22 @@ async def handle_api_chat(request):
                     )
                     await db.commit()
             except Exception as db_err:
-                print(f"DB Insert Error: {db_err}")
+                logging.error(f"DB Insert Error: {db_err}")
 
-            # Б) Надсилання реального повідомлення у ваш Telegram-чат PM/HR
-            try:
-                await bot.send_message(
-                    PM_CHAT_ID,
-                    f"🔔 <b>Нова заявка з веб-симулятора!</b>\n\n"
-                    f"📌 <b>Тип:</b> Day-off\n"
-                    f"📅 <b>Дата:</b> {date_val}\n"
-                    f"💬 <b>Причина:</b> {reason_val}"
-                )
-            except Exception as tg_err:
-                print(f"Telegram Send Error: {tg_err}")
+            # Б) Надсилання реального повідомлення у Telegram-чат PM/HR
+            if PM_CHAT_ID:
+                try:
+                    await bot.send_message(
+                        PM_CHAT_ID,
+                        f"🔔 <b>Нова заявка з веб-симулятора!</b>\n\n"
+                        f"📌 <b>Тип:</b> Day-off\n"
+                        f"📅 <b>Дата:</b> {date_val}\n"
+                        f"💬 <b>Причина:</b> {reason_val}"
+                    )
+                except Exception as tg_err:
+                    logging.error(f"Telegram Send Error: {tg_err}")
 
-            # В) Формування відповіді для симулятора на сайті (із показом картки HR-сповіщення)
+            # В) Картка попереднього перегляду для сайту
             hr_notification_preview = (
                 f"✅ <b>Заявку успішно оформлено!</b>\n"
                 f"Запис внесено в базу SQLite.\n\n"
@@ -106,17 +118,37 @@ async def handle_api_chat(request):
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
 
+        elif user_msg == "📚 База знань":
+            return web.json_response({
+                "reply": "<b>📚 База Знань IDEIL:</b>\n• Wi-Fi: <code>IDEIL_GUEST</code>\n• Графік: 09:00 - 18:00\n• Commit: <code>feat: description</code>",
+                "buttons": ["Назад у меню"]
+            }, headers=headers)
+
+        elif user_msg == "👥 Тимліди":
+            return web.json_response({
+                "reply": "<b>👥 Тимліди IDEIL:</b>\n• Python / Backend: @python_lead\n• React / Frontend: @frontend_lead\n• UI/UX Design: @design_lead",
+                "buttons": ["Назад у меню"]
+            }, headers=headers)
+
+        else:
+            return web.json_response({
+                "reply": f"Отримано: <i>{user_msg}</i>. Скористайтеся кнопками нижче:",
+                "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
+            }, headers=headers)
+
     except Exception as e:
         return web.json_response({"error": str(e)}, status=400, headers=headers)
-logging.basicConfig(level=logging.INFO)
 
-# Легкий фейковий веб-сервер для Render
 async def handle_ping(request):
-    return web.Response(text="Bot is running!")
+    return web.Response(text="Bot & API are running!")
 
 async def start_web_server():
     app = web.Application()
     app.router.add_get("/", handle_ping)
+    # Реєстрація API для симулятора сайту
+    app.router.add_post("/api/chat", handle_api_chat)
+    app.router.add_options("/api/chat", handle_api_chat)
+
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.getenv("PORT", 8080))
@@ -125,14 +157,7 @@ async def start_web_server():
 
 async def main():
     await init_db()
-    
-    # Запускаємо веб-сервер для Render у фоні
     await start_web_server()
-    
-    bot = Bot(token=BOT_TOKEN)
-    dp = Dispatcher()
-    dp.include_router(main_router)
-    
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
