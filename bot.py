@@ -6,7 +6,7 @@ from aiohttp import web
 from aiogram import Bot, Dispatcher
 from config import BOT_TOKEN
 
-# Спроба імпорту PM_CHAT_ID з config або з змінних оточення
+# Спроба імпорту PM_CHAT_ID з config або з змінних оточенн
 try:
     from config import PM_CHAT_ID
 except ImportError:
