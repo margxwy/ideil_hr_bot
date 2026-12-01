@@ -48,7 +48,7 @@ async def handle_api_chat(request):
         if user_msg in ["Скасувати", "Назад у меню", "/start"]:
             web_sessions[session_id] = {"step": "MAIN_MENU"}
             return web.json_response({
-                "reply": "Вітаю в IDEIL HR Bot! Оберіть необхідний розділ:",
+                "reply": "Вітаю в IDEIL HR Bot! Пишіть 'старт' та оберіть необхідний розділ:",
                 "is_edit": False,
                 "buttons": ["📚 База знань", "📝 Подати на Day-off", "👥 Тимліди"]
             }, headers=headers)
@@ -110,7 +110,7 @@ async def handle_api_chat(request):
                 f"────────────────────────\n"
                 f"📥 <b>Сповіщення, яке щойно отримав HR / PM у Telegram:</b>\n\n"
                 f"🔔 <b>[IDEIL HR BOT] Новий запит!</b>\n"
-                f"👤 <b>Заявник:</b> Олександр (Python Intern)\n"
+                f"👤 <b>Заявник:</b> User\n"
                 f"📌 <b>Тип:</b> Day-off\n"
                 f"📅 <b>Дати:</b> <code>{date_val}</code>\n"
                 f"💬 <b>Причина:</b> <i>{reason_val}</i>\n"
