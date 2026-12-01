@@ -15,8 +15,8 @@
   --text-main: #ffffff;
   --text-muted: #8e8e93;
   
-  --font-heading: 'Space Grotesk', sans-serif;
-  --font-body: 'Golos Text', sans-serif;
+  --font-heading: 'Instrument Sans', sans-serif;
+  --font-body: 'Onest', sans-serif;
   
   --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
