@@ -61,3 +61,30 @@ function sendSimulatedUserMessage(text) {
     chatBody.scrollTop = chatBody.scrollHeight;
   }, 400);
 }
+
+// Зчитування тексту з поля введення (при натисканні Enter або кліку на кнопку)
+const chatInput = document.getElementById('chatInput');
+const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+function handleCustomSend() {
+  if (!chatInput) return;
+  const text = chatInput.value.trim();
+  if (text !== '') {
+    // Викликаємо ту саму функцію відправки (локальну або fetch до API)
+    sendSimulatorMessage(text);
+    chatInput.value = '';
+  }
+}
+
+if (sendMessageBtn) {
+  sendMessageBtn.addEventListener('click', handleCustomSend);
+}
+
+if (chatInput) {
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleCustomSend();
+    }
+  });
+}
