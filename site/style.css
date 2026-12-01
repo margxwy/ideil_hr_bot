@@ -483,8 +483,213 @@ body {
   gap: 20px;
 }
 
+/* 2-колонкова сітка для функціоналу */
+.grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+}
+
+.feature-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.feature-badge {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-lime);
+  background: rgba(210, 255, 0, 0.08);
+  border: 1px solid rgba(210, 255, 0, 0.2);
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+  width: fit-content;
+}
+
+
+/* ==========================================================================
+   АДАПТИВНІСТЬ ТА МЕДІА-ЗАПИТИ (Breakpoints: 1024px, 768px, 480px)
+   ========================================================================== */
+
+/* Гнучкі сітки із захистом від горизонтального скролу на малих екранах */
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+
+/* 1. Планшети у альбомній орієнтації та малі ноутбуки (<= 1024px) */
+@media (max-width: 1024px) {
+  .hero-title {
+    font-size: 42px;
+  }
+
+  .nav {
+    gap: 20px;
+  }
+
+  .section {
+    padding: 70px 0;
+  }
+}
+
+/* 2. Планшети у портретній орієнтації та великі смартфони (<= 768px) */
 @media (max-width: 768px) {
-  .hero-title { font-size: 34px; }
-  .nav { display: none; }
-  .hero-buttons { flex-direction: column; }
+  .container {
+    padding: 0 16px;
+  }
+
+  .header {
+    padding: 14px 0;
+  }
+
+  /* Навігацію ховаємо, залишаємо лише логотип та кнопку запуску TG */
+  .nav {
+    display: none;
+  }
+
+  .hero-section {
+    padding: 50px 0 40px;
+  }
+
+  .hero-badge {
+    font-size: 11px;
+    padding: 5px 12px;
+    margin-bottom: 20px;
+  }
+
+  .hero-title {
+    font-size: 32px;
+    letter-spacing: -1px;
+    margin-bottom: 18px;
+  }
+
+  .hero-subtitle {
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  /* Кнопки в герой-секції стають на всю ширину екрана */
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .hero-buttons .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .section {
+    padding: 50px 0;
+  }
+
+  .section-header {
+    margin-bottom: 36px;
+  }
+
+  .section-title {
+    font-size: 24px;
+  }
+
+  .section-desc {
+    font-size: 14px;
+  }
+
+  .glass-card {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 16px;
+  }
+
+  /* Оптимізація вікна симулятора під мобільні екрани */
+  .chat-wrapper {
+    border-radius: 18px;
+  }
+
+  .chat-header {
+    padding: 12px 16px;
+  }
+
+  .chat-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .chat-body {
+    padding: 16px 12px;
+    min-height: 240px;
+    max-height: 320px;
+  }
+
+  .message {
+    max-width: 92%;
+  }
+
+  .message-bot .message-content,
+  .message-user .message-content {
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+
+  .chat-controls {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  /* Кнопки симулятора стають по 2 в ряд */
+  .chat-btn {
+    font-size: 12px;
+    padding: 10px 12px;
+    flex: 1 1 calc(50% - 8px);
+    text-align: center;
+  }
+
+  .footer {
+    padding: 30px 0;
+  }
+
+  .footer-container {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+}
+
+/* 3. Компактні смартфони (<= 480px) */
+@media (max-width: 480px) {
+  .logo {
+    font-size: 20px;
+  }
+
+  .logo .badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    margin-left: 6px;
+  }
+
+  .header-actions .btn {
+    padding: 8px 14px;
+    font-size: 11px;
+  }
+
+  .hero-title {
+    font-size: 26px;
+  }
+
+  /* Кнопки симулятора вибудовуються по 1 в ряд */
+  .chat-btn {
+    flex: 1 1 100%;
+  }
 }
